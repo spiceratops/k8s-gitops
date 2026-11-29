@@ -37,13 +37,13 @@ spec:
           app:
             image:
               repository: registry.${SECRET_DOMAIN}/minihoard
-              tag: v0.1.0-rc3
+              tag: v0.1.0-rc5
             env:
               TZ: ${TIMEZONE}
             envFrom:
               - secretRef:
                   name: minihoard-secret
-            command: ["minihoard", "login", "--headless"]
+            command: ["minihoard", "sync"]
             resources:
               requests:
                 memory: 64Mi
