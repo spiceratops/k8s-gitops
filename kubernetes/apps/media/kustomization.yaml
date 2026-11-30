@@ -9,13 +9,12 @@ resources:
   - ./prowlarr/ks.yaml
   - ./radarr/ks.yaml
   - ./recyclarr/ks.yaml
-  - ./sonarr/ks.yaml
+  # - ./sonarr/ks.yaml
   - ./flaresolverr/ks.yaml
-  - ./jellyseer/ks.yaml
-  - ./navidrome/ks.yaml
+  # - ./jellyseer/ks.yaml
+  # - ./navidrome/ks.yaml
   - ./feishin/ks.yaml
   - ./readarr/ks.yaml
-  # - ./lidarr/ks.yaml
   - ./audiobookshelf/ks.yaml
   - ./qbittorrent/ks.yaml
   - ./qui/ks.yaml
@@ -23,10 +22,8 @@ resources:
   - ./music-assistant/ks.yaml
   - ./jellystat/ks.yaml
   - ./tidarr/ks.yaml
-  - ./cleanuparr/ks.yaml
-  - ./recommendarr/ks.yaml
   - ./metube/ks.yaml
-  - ./slskd/ks.yaml
+  # - ./slskd/ks.yaml
   - ./soulsync/ks.yaml
   - ./readmeabook/ks.yaml
   - ./ersatztv/ks.yaml
