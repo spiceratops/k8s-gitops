@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: yanwk/comfyui-boot
-              tag: cpu@sha256:599f46fd5777862e8e44a166fb447e3d6fd56e393a3cd6a6c039cd8dc0b685eb
+              tag: cpu@sha256:3d686395b9693fea77eba880a0a82e0f001534434429522cdff4d8c88ddceb45
             securityContext:
               privileged: true
             env:
