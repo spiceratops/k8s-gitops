@@ -37,7 +37,7 @@ spec:
           app:
             image:
               repository: registry.${SECRET_DOMAIN}/minihoard
-              tag: v0.1.0-rc5
+              tag: v0.1.0-rc7
             env:
               TZ: ${TIMEZONE}
             envFrom:
