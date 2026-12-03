@@ -22,15 +22,15 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
     controllers:
       minihoard:
-        # type: cronjob
-        # cronjob:
-        #   schedule: "0 4 * * *"
-        #   concurrencyPolicy: Forbid
-        #   ttlSecondsAfterFinished: 86400
-        #   startingDeadlineSeconds: 30
-        #   successfulJobsHistory: 1
-        #   failedJobsHistory: 1
-        #   backoffLimit: 6
+        type: cronjob
+        cronjob:
+          schedule: "0 4 * * *"
+          concurrencyPolicy: Forbid
+          ttlSecondsAfterFinished: 86400
+          startingDeadlineSeconds: 30
+          successfulJobsHistory: 1
+          failedJobsHistory: 1
+          backoffLimit: 6
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
