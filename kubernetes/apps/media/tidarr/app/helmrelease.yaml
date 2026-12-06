@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: docker.io/cstaelen/tidarr
-              tag: 1.2.9@sha256:7eb46d369bee03891f2d26e019eb925ad87ccb9913b0dcc888e7a31683f5e75d
+              tag: 1.2.10@sha256:f3f374013c32e17e46cf8ea0cf93f6991c4ee423caceed9a87cacf91879eedc9
             env:
               TZ: "${TIMEZONE}"
               ENABLE_BEETS: true
