@@ -73,7 +73,7 @@ spec:
           controlplane:
             image:
               repository: ghcr.io/vectorize-io/hindsight-control-plane
-              tag: 1.2.1
+              tag: 1.2.3
             env:
               TZ: ${TIMEZONE}
               NODE_ENV: "production"
