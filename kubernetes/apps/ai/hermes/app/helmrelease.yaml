@@ -87,6 +87,7 @@ spec:
               TZ: ${TIMEZONE}
               HERMES_WEBUI_HOST: 0.0.0.0
               HERMES_WEBUI_PORT: 8787
+              HERMES_HOME: /opt/data
               HERMES_WEBUI_STATE_DIR: /opt/data/webui
               HERMES_API_URL: http://localhost:8642
               HERMES_DASHBOARD_OIDC_ISSUER: https://id.${SECRET_DOMAIN}
