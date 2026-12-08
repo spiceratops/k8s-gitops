@@ -90,6 +90,7 @@ spec:
               HERMES_HOME: /opt/data
               HOME: /opt/data
               HERMES_WEBUI_STATE_DIR: /opt/data/webui
+              HERMES_WEBUI_AGENT_DIR: /opt/hermes
               HERMES_API_URL: http://localhost:8642
               HERMES_DASHBOARD_OIDC_ISSUER: https://id.${SECRET_DOMAIN}
             envFrom:
@@ -207,6 +208,11 @@ spec:
         globalMounts:
           - path: /tmp
             subPath: tmp
+      hermes-agent:
+        type: emptyDir
+        globalMounts:
+          - path: /opt/hermes
+            subPath: hermes
     serviceAccount:
       hermes: {}
     rbac:
