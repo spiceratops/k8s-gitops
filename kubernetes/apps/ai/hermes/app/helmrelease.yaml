@@ -91,8 +91,8 @@ spec:
               HOME: /opt/data
               HERMES_WEBUI_STATE_DIR: /opt/data/webui
               HERMES_WEBUI_AGENT_DIR: /opt/hermes
+              HERMES_WORKSPACE: /opt/data
               HERMES_API_URL: http://localhost:8642
-              HERMES_DASHBOARD_OIDC_ISSUER: https://id.${SECRET_DOMAIN}
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
@@ -173,6 +173,10 @@ spec:
         existingClaim: "{{ .Release.Name }}"
         globalMounts:
           - path: /opt/data
+      cache:
+        existingClaim: hermes-agent-cache
+        globalMounts:
+          - path: /opt/hermes
       share:
         type: nfs
         server: nas.${PUBLIC_DOMAIN}
