@@ -90,6 +90,7 @@ spec:
               HERMES_HOME: /opt/data
               HOME: /opt/data
               HERMES_WEBUI_STATE_DIR: /opt/data/webui
+              HERMES_WEBUI_AGENT_DIR: /opt/data/hermes-agent
               HERMES_WORKSPACE: /opt/data
               HERMES_API_URL: http://localhost:8642
             envFrom:

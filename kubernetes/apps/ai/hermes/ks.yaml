@@ -27,6 +27,6 @@ spec:
   postBuild:
     substitute:
       APP: *appname
-      VOLSYNC_CAPACITY: 10Gi
+      VOLSYNC_CAPACITY: 20Gi
       APP_UID: "10000"
       APP_GID: "10000"
