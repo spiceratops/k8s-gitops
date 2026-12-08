@@ -95,7 +95,7 @@ spec:
                   name: "{{ .Release.Name }}-secret"
             securityContext:
               allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
+              readOnlyRootFilesystem: false
             resources:
               requests:
                 cpu: 500m
