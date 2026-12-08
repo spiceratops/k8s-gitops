@@ -144,7 +144,7 @@ spec:
             appProtocol: kubernetes.io/wss
             port: 9119
           api:
-            port: 9119
+            port: 8642
     route:
       webapp:
         hostnames: ["{{ .Release.Name }}.${SECRET_DOMAIN}"]
