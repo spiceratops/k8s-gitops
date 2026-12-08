@@ -2,7 +2,7 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: &app hermes
+  name: hermes
   namespace: ai
 spec:
   chartRef:
@@ -12,167 +12,175 @@ spec:
   interval: 1h
 
   values:
-    defaultPodOptions:
-      securityContext:
-        fsGroup: 10000
-        fsGroupChangePolicy: OnRootMismatch
     controllers:
       hermes:
         annotations:
           reloader.stakater.com/auto: "true"
-        containers:
-          app:
+        pod:
+          securityContext:
+            fsGroup: 10000
+            fsGroupChangePolicy: OnRootMismatch
+            runAsGroup: 10000
+            runAsNonRoot: true
+            runAsUser: 10000
+            seccompProfile:
+              type: RuntimeDefault
+          terminationGracePeriodSeconds: 60
+        strategy: Recreate
+        initContainers:
+          # Run the image's config migration before s6 starts. Its own boot hook calls it through
+          # `s6-setuidgid hermes`, which needs CAP_SETGID and fails as non-root. Skipped on first
+          # boot only when no profile config exists yet.
+          config-migrate:
             image: &image
-              repository: nousresearch/hermes-agent
-              tag: v2026.9.24@sha256:fca358f12efd65bfaaca05884166f15c0e2788375ca30d77061ac1ebc96452b7
-            command: ["hermes", "gateway", "run", "--no-supervise"]
+              repository: docker.io/nousresearch/hermes-agent
+              tag: v0.23.6@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b
+            command:
+              - /bin/sh
+              - -c
+              - >-
+                [ ! -f /opt/data/config.yaml ] ||
+                exec /opt/hermes/.venv/bin/python /opt/hermes/scripts/docker_config_migrate.py
             env:
-              TZ: ${TIMEZONE}
-              API_SERVER_ENABLED: true
-              API_SERVER_HOST: 0.0.0.0
-              API_SERVER_PORT: &port 8642
-              WEBHOOK_PORT: &webhookPort 8644
-              HERMES_HOME: /opt/data
               HOME: /opt/data
-              # WHATSAPP_ENABLED: true
-              # WHATSAPP_MODE: bot
-              WIKI_PATH: /mnt/wiki
-              HINDSIGHT_API_URL: http://hindsight-api
-            envFrom:
-              - secretRef:
-                  name: "{{ .Release.Name }}-secret"
             resources:
               requests:
-                cpu: 500m
+                cpu: 10m
               limits:
-                memory: 1Gi
-            ports:
-              - containerPort: *port
-                name: http
-                protocol: TCP
-              - containerPort: *webhookPort
-                name: webhook
-                protocol: TCP
-          dashboard:
+                memory: 512Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+        containers:
+          app:
             image: *image
+            # Explicitly start the gateway under s6; sleep alone only restores saved run intent.
+            args:
+              - gateway
+              - run
             env:
               TZ: ${TIMEZONE}
-              GATEWAY_HEALTH_URL: http://localhost:8642
+              S6_YES_I_WANT_A_WORLD_WRITABLE_RUN_BECAUSE_KUBERNETES: "1"
+              HERMES_DASHBOARD: "true"
+              HERMES_DASHBOARD_HOST: 0.0.0.0
+              HERMES_DASHBOARD_PORT: "9119"
               HERMES_DASHBOARD_OIDC_ISSUER: https://id.${SECRET_DOMAIN}
+              HERMES_DISABLE_LAZY_INSTALLS: "true"
+              HERMES_HOME: /opt/data
+              HERMES_WRITE_SAFE_ROOT: /opt/data
+              HOME: /opt/data
+              GIT_CONFIG_GLOBAL: /opt/data/shared/gitconfig
+              PATH: /opt/data/shared/bin:/opt/data/.local/bin:/opt/data/.local/share/mise/shims:/opt/mise:/opt/hermes/.venv/bin:/opt/hermes/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+              WIKI_PATH: /mnt/wiki
+              HINDSIGHT_API_URL: http://hindsight-api
+              # Terminal HOME moves into each named profile; mise stays on the shared PVC.
+              MISE_CACHE_DIR: /opt/data/.cache/mise
+              MISE_CONFIG_DIR: /opt/data/.config/mise
+              MISE_DATA_DIR: /opt/data/.local/share/mise
+              MISE_STATE_DIR: /opt/data/.local/state/mise
+              SEARXNG_URL: http://searxng.selfhosted.svc.cluster.local:8080
+              # OpenAI-compatible API consumed by Hermano and webhook clients.
+              API_SERVER_ENABLED: "true"
+              API_SERVER_HOST: 0.0.0.0
+              API_SERVER_PORT: "8642"
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
-            args:
-              - dashboard
-              - --host
-              - "0.0.0.0"
-              - --insecure
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: false
+            probes:
+              # A fresh cron ticker heartbeat (written every 60s by the gateway) is required.
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: &healthcheck
+                      - /bin/sh
+                      - -c
+                      - >-
+                        hb=$(cut -d. -f1 /opt/data/cron/ticker_heartbeat) &&
+                        [ $(( $(date +%s) - hb )) -lt 300 ]
+                  failureThreshold: 3
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  failureThreshold: 3
+                  exec:
+                    command: *healthcheck
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: *healthcheck
+                  failureThreshold: 30
+                  periodSeconds: 10
+                  timeoutSeconds: 5
             resources:
               requests:
                 cpu: 500m
               limits:
                 memory: 8Gi
-            ports:
-              - containerPort: &dashboard_port 9119
-                name: http
-                protocol: TCP
-          webui:
-            image:
-              repository: ghcr.io/nesquena/hermes-webui
-              tag: 0.52.790@sha256:8ca57eda333155ccfba9db0e7443f91042000cf9ff6a81da6d9cf5bd2d3ce929
-            env:
-              TZ: ${TIMEZONE}
-              HERMES_WEBUI_HOST: 0.0.0.0
-              HERMES_WEBUI_PORT: 8787
-              HERMES_HOME: /opt/data
-              HOME: /opt/data
-              HERMES_WEBUI_STATE_DIR: /opt/data/webui
-              HERMES_WEBUI_AGENT_DIR: /opt/data/hermes-agent
-              HERMES_WORKSPACE: /opt/data
-              HERMES_API_URL: http://localhost:8642
-            envFrom:
-              - secretRef:
-                  name: "{{ .Release.Name }}-secret"
             securityContext:
               allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: false
-            resources:
-              requests:
-                cpu: 500m
-              limits:
-                memory: 4Gi
-            ports:
-              - containerPort: &webui_port 8787
-                name: http
-                protocol: TCP
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
     service:
       app:
-        controller: *app
         ports:
-          http:
-            port: *port
-      dashboard:
-        controller: *app
-        ports:
-          http:
-            port: *dashboard_port
-      webhook:
-        controller: *app
-        ports:
-          webhook:
-            port: *webhookPort
-      webui:
-        controller: *app
-        ports:
-          http:
-            port: *webui_port
+          webapp:
+            appProtocol: kubernetes.io/wss
+            port: 9120
+          dashboard:
+            appProtocol: kubernetes.io/wss
+            port: 9119
+          api:
+            port: 9119
     route:
-      app:
+      webapp:
         hostnames: ["{{ .Release.Name }}.${SECRET_DOMAIN}"]
         parentRefs:
           - name: envoy-internal
             namespace: networking
-            sectionName: https
         rules:
           - backendRefs:
-              - identifier: dashboard
-                port: http
+              - identifier: app
+                port: webapp
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: AI
+          gethomepage.dev/name: Hermes Webapp
+      dashboard:
+        hostnames: ["{{ .Release.Name }}-dash.${SECRET_DOMAIN}"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: networking
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: dashboard
         annotations:
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: AI
           gethomepage.dev/name: Hermes Dashboard
-      webhook:
-        hostnames: ["{{ .Release.Name }}-webhook.${SECRET_DOMAIN}"]
-        parentRefs:
-          - name: envoy-internal
-            namespace: networking
-            sectionName: https
-        rules:
-          - backendRefs:
-              - identifier: webhook
-                port: webhook
-      webui:
-        hostnames: ["{{ .Release.Name }}-webui.${SECRET_DOMAIN}"]
-        parentRefs:
-          - name: envoy-internal
-            namespace: networking
-            sectionName: https
-        rules:
-          - backendRefs:
-              - identifier: webui
-                port: http
-        annotations:
-          gethomepage.dev/enabled: "true"
-          gethomepage.dev/group: AI
-          gethomepage.dev/name: Hermes WebUI
     persistence:
       data:
         existingClaim: "{{ .Release.Name }}"
-        globalMounts:
-          - path: /opt/data
+        advancedMounts:
+          hermes:
+            app:
+              - path: /opt/data
+            config-migrate:
+              - path: /opt/data
       share:
         type: nfs
         server: nas.${PUBLIC_DOMAIN}
@@ -203,129 +211,21 @@ spec:
         path: /mnt/tank/ai/vaults
         globalMounts:
           - path: /mnt/vaults
+      run:
+        type: emptyDir
+        globalMounts:
+          - path: /run
       tmpfs:
         type: emptyDir
         globalMounts:
           - path: /tmp
             subPath: tmp
-    serviceAccount:
-      hermes: {}
-    rbac:
-      roles:
-        # Broad read-only access across cluster resources. Secrets intentionally excluded.
-        hermes-read-all:
-          type: ClusterRole
-          rules:
-            - apiGroups: [""]
-              resources:
-                [
-                  "pods",
-                  "pods/log",
-                  "nodes",
-                  "services",
-                  "namespaces",
-                  "configmaps",
-                  "persistentvolumes",
-                  "persistentvolumeclaims",
-                  "endpoints",
-                  "resourcequotas",
-                  "limitranges",
-                  "serviceaccounts",
-                  "events",
-                ]
-              verbs: ["get", "list", "watch"]
-            - apiGroups: ["apps"]
-              resources:
-                [
-                  "deployments",
-                  "daemonsets",
-                  "statefulsets",
-                  "replicasets",
-                  "controllerrevisions",
-                ]
-              verbs: ["get", "list", "watch"]
-            - apiGroups: ["batch"]
-              resources: ["jobs", "cronjobs"]
-              verbs: ["get", "list", "watch"]
-            - apiGroups: ["networking.k8s.io"]
-              resources: ["ingresses", "ingressclasses", "networkpolicies"]
-              verbs: ["get", "list", "watch"]
-            - apiGroups: ["storage.k8s.io"]
-              resources:
-                [
-                  "storageclasses",
-                  "csinodes",
-                  "csidrivers",
-                  "volumeattachments",
-                ]
-              verbs: ["get", "list", "watch"]
-            - apiGroups: ["autoscaling"]
-              resources: ["horizontalpodautoscalers"]
-              verbs: ["get", "list", "watch"]
-            - apiGroups: ["policy"]
-              resources: ["poddisruptionbudgets"]
-              verbs: ["get", "list", "watch"]
-            - apiGroups: ["coordination.k8s.io"]
-              resources: ["leases"]
-              verbs: ["get", "list", "watch"]
-            - apiGroups: ["rbac.authorization.k8s.io"]
-              resources:
-                ["roles", "rolebindings", "clusterroles", "clusterrolebindings"]
-              verbs: ["get", "list", "watch"]
-            - apiGroups: ["apiextensions.k8s.io"]
-              resources: ["customresourcedefinitions"]
-              verbs: ["get", "list", "watch"]
-            - apiGroups: ["apiregistration.k8s.io"]
-              resources: ["apiservices"]
-              verbs: ["get", "list", "watch"]
-            - apiGroups: ["metrics.k8s.io"]
-              resources: ["nodes", "pods"]
-              verbs: ["get", "list", "watch"]
-            - apiGroups: ["helm.toolkit.fluxcd.io"]
-              resources: ["helmreleases"]
-              verbs: ["get", "list", "watch"]
-            - apiGroups: ["kustomize.toolkit.fluxcd.io"]
-              resources: ["kustomizations"]
-              verbs: ["get", "list", "watch"]
-            - apiGroups: ["source.toolkit.fluxcd.io"]
-              resources:
-                [
-                  "gitrepositories",
-                  "helmrepositories",
-                  "ocirepositories",
-                  "buckets",
-                  "helmcharts",
-                ]
-              verbs: ["get", "list", "watch"]
-            - apiGroups: ["external-secrets.io"]
-              resources:
-                ["externalsecrets", "secretstores", "clustersecretstores"]
-              verbs: ["get", "list", "watch"]
-            - apiGroups: ["monitoring.coreos.com"]
-              resources:
-                [
-                  "prometheuses",
-                  "alertmanagers",
-                  "servicemonitors",
-                  "podmonitors",
-                  "prometheusrules",
-                  "thanosrulers",
-                  "probes",
-                ]
-              verbs: ["get", "list", "watch"]
-            - apiGroups: ["snapshot.storage.k8s.io"]
-              resources:
-                [
-                  "volumesnapshots",
-                  "volumesnapshotcontents",
-                  "volumesnapshotclasses",
-                ]
-              verbs: ["get", "list", "watch"]
-      bindings:
-        hermes-read-all:
-          type: ClusterRoleBinding
-          roleRef:
-            identifier: hermes-read-all
-          subjects:
-            - identifier: hermes
-              serviceAccount: hermes
+      mise:
+        type: image
+        image: ghcr.io/jdx/mise:2026.12.5
+        advancedMounts:
+          hermes:
+            app:
+              - path: /opt/mise
+                subPath: usr/local/bin
+                readOnly: true
