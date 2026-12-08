@@ -79,6 +79,32 @@ spec:
               - containerPort: &dashboard_port 9119
                 name: http
                 protocol: TCP
+          webui:
+            image:
+              repository: ghcr.io/nesquena/hermes-webui
+              tag: 0.52.790@sha256:8ca57eda333155ccfba9db0e7443f91042000cf9ff6a81da6d9cf5bd2d3ce929
+            env:
+              TZ: ${TIMEZONE}
+              HERMES_WEBUI_HOST: 0.0.0.0
+              HERMES_WEBUI_PORT: 8787
+              HERMES_WEBUI_STATE_DIR: /opt/data/webui
+              HERMES_API_URL: http://localhost:8642
+              HERMES_DASHBOARD_OIDC_ISSUER: https://id.${SECRET_DOMAIN}
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}-secret"
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+            resources:
+              requests:
+                cpu: 500m
+              limits:
+                memory: 4Gi
+            ports:
+              - containerPort: &webui_port 8787
+                name: http
+                protocol: TCP
     service:
       app:
         controller: *app
@@ -95,6 +121,11 @@ spec:
         ports:
           webhook:
             port: *webhookPort
+      webui:
+        controller: *app
+        ports:
+          http:
+            port: *webui_port
     route:
       app:
         hostnames: ["{{ .Release.Name }}.${SECRET_DOMAIN}"]
@@ -120,6 +151,20 @@ spec:
           - backendRefs:
               - identifier: webhook
                 port: webhook
+      webui:
+        hostnames: ["{{ .Release.Name }}-webui.${SECRET_DOMAIN}"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: networking
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: webui
+                port: http
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: AI
+          gethomepage.dev/name: Hermes WebUI
     persistence:
       data:
         existingClaim: "{{ .Release.Name }}"
