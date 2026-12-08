@@ -208,11 +208,6 @@ spec:
         globalMounts:
           - path: /tmp
             subPath: tmp
-      hermes-agent:
-        type: emptyDir
-        globalMounts:
-          - path: /opt/hermes
-            subPath: hermes
     serviceAccount:
       hermes: {}
     rbac:
