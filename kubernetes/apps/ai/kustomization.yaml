@@ -4,7 +4,6 @@ kind: Kustomization
 namespace: ai
 resources:
   - ./_pvc/ks.yaml
-  # - ./comfyui/ks.yaml
   - ./qdrant/ks.yaml
   - ./litellm/ks.yaml
   - ./opencode/ks.yaml
@@ -12,6 +11,7 @@ resources:
   - ./mcp
   - ./hermes/ks.yaml
   - ./hindsight/ks.yaml
+  - ./bifrost/ks.yaml
 components:
   - ../../components/namespace
   - ../../components/repos
