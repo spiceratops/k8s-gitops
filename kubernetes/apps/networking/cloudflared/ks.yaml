@@ -25,7 +25,3 @@ spec:
   postBuild:
     substitute:
       APP: *appname
-    substituteFrom:
-      - kind: Secret
-        name: cloudflared-secret
-        optional: true
