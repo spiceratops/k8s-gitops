@@ -30,7 +30,6 @@ resources:
   - ./shelfmark/ks.yaml
   - ./pinchflat/ks.yaml
   - ./grimmory/ks.yaml
-  - ./fileflows/ks.yaml
 components:
   - ../../components/namespace
   - ../../components/repos
