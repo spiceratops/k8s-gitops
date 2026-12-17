@@ -36,7 +36,7 @@ spec:
           app:
             image:
               repository: ghcr.io/berriai/litellm-non_root
-              tag: 1.108.31@sha256:85fe65c035f243f389d97a4d715054ed8c61cd5346da61cf6e47702413c760a1
+              tag: 1.108.32@sha256:ba3620e2cc647e565414f3d894a10b1a599b3219d10bc43330bc7f3b70a439bd
             args:
               - --port
               - "4000"
