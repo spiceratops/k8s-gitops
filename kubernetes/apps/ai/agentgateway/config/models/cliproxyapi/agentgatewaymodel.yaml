@@ -1,0 +1,26 @@
+---
+# Example model exposed through the LLM listener (port 8080), backed by CLIProxyAPI.
+# Adjust `match.model` / `transformations` to the model names available on your
+# CLIProxyAPI instance once you have logged in your provider accounts.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: cliproxyapi-gpt-5-codex
+  namespace: ai
+spec:
+  baseURL: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+  match:
+    model: chatgpt/gpt-5-codex
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-cliproxyapi
+    transformations:
+      - expression: '"gpt-5-codex"'
+        field: model
+  provider: OpenAI
