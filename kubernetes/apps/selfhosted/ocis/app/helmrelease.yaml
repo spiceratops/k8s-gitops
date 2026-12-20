@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: docker.io/owncloud/ocis
-              tag: 8.2.4
+              tag: 9.0.0
             command: [/bin/sh]
             args: ["-c", "ocis init || true; ocis server"]
             env:
