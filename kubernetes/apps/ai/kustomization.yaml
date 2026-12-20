@@ -8,7 +8,6 @@ resources:
   - ./litellm/ks.yaml
   - ./opencode/ks.yaml
   - ./toolhive/ks.yaml
-  - ./mcp
   - ./hermes/ks.yaml
   - ./hindsight/ks.yaml
   - ./bifrost/ks.yaml
