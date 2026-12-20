@@ -5,7 +5,7 @@ metadata:
   name: spiceratops
 spec:
   discoveryFilters:
-    - spiceratops/k8s-gitops
+    - spiceratops/*
   extraEnv:
     - name: RENOVATE_LOG_LEVEL
       value: debug
