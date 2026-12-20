@@ -23,7 +23,7 @@ spec:
           app:
             image:
               repository: docker.io/jgraph/drawio
-              tag: 32.6.10
+              tag: 33.0.6
     service:
       app:
         controller: drawio
