@@ -1,0 +1,69 @@
+---
+# yaml-language-server: $schema=https://kube-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: agentgateway-crds
+  namespace: flux-system
+spec:
+  targetNamespace: ai
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: agentgateway
+  path: ./kubernetes/apps/ai/agentgateway/crds
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: k8s-gitops
+    namespace: flux-system
+  wait: true
+  interval: 30m
+  retryInterval: 1m
+  timeout: 5m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: agentgateway
+  namespace: flux-system
+spec:
+  targetNamespace: ai
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: agentgateway
+  dependsOn:
+    - name: agentgateway-crds
+  path: ./kubernetes/apps/ai/agentgateway/app
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: k8s-gitops
+    namespace: flux-system
+  wait: true
+  interval: 30m
+  retryInterval: 1m
+  timeout: 5m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: agentgateway-config
+  namespace: flux-system
+spec:
+  targetNamespace: ai
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: agentgateway
+  dependsOn:
+    - name: agentgateway
+    - name: cliproxyapi
+  path: ./kubernetes/apps/ai/agentgateway/config
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: k8s-gitops
+    namespace: flux-system
+  wait: true
+  interval: 30m
+  retryInterval: 1m
+  timeout: 5m

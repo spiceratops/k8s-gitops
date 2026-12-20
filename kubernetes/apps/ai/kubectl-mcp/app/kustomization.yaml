@@ -1,0 +1,10 @@
+---
+# NOTE: RBAC is intentionally NOT re-created here. The ServiceAccount
+# "kubectl-mcp-readonly" and its ClusterRole/Bindings already exist via
+# kubernetes/apps/ai/mcp/kubectl-mcp (toolhive). When the toolhive mcp
+# folder is decommissioned, move mcp/kubectl-mcp/mcp/rbac.yaml into this app.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ai
+resources:
+  - ./helmrelease.yaml
