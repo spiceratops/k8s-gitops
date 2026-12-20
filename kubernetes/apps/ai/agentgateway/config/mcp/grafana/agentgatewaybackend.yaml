@@ -1,0 +1,15 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: mcp-grafana
+  namespace: ai
+spec:
+  mcp:
+    targets:
+      - name: grafana
+        static:
+          host: grafana-mcp.ai.svc.cluster.local
+          path: /mcp
+          port: 8000
+          protocol: StreamableHTTP

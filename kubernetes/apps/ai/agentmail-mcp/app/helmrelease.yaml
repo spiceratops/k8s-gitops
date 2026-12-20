@@ -1,0 +1,91 @@
+---
+# agentmail-mcp is a stdio-only npm package; supergateway bridges it to
+# Streamable HTTP on /mcp at port 8000.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: agentmail-mcp
+  namespace: ai
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+  interval: 30m
+  values:
+    controllers:
+      agentmail-mcp:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+        replicas: 1
+        containers:
+          mcp:
+            image:
+              repository: docker.io/supercorp/supergateway
+              tag: latest
+            args:
+              - --stdio
+              - npx -y agentmail-mcp@0.2.2
+              - --outputTransport
+              - streamableHttp
+              - --port
+              - "8000"
+            env:
+              TZ: "${TIMEZONE}"
+              HOME: /tmp
+              NPM_CONFIG_CACHE: /tmp/.npm
+              AGENTMAIL_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: agentmail-mcp-app-secret
+                    key: AGENTMAIL_API_KEY
+            ports:
+              - name: http
+                containerPort: 8000
+                protocol: TCP
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: http
+                  periodSeconds: 30
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: http
+                  periodSeconds: 10
+            resources:
+              requests:
+                cpu: 50m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+    persistence:
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+    service:
+      app:
+        controller: agentmail-mcp
+        ports:
+          http:
+            port: 8000
+            targetPort: http

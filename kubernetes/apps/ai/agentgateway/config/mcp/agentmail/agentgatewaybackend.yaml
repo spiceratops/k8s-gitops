@@ -1,0 +1,15 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: mcp-agentmail
+  namespace: ai
+spec:
+  mcp:
+    targets:
+      - name: agentmail
+        static:
+          host: agentmail-mcp.ai.svc.cluster.local
+          path: /mcp
+          port: 8000
+          protocol: StreamableHTTP
