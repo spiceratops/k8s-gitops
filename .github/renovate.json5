@@ -25,7 +25,9 @@
   ],
   onboarding: false,
   requireConfig: 'optional',
-  dependencyDashboardTitle: 'Renovate Dashboard 🤖',
+  dependencyDashboard: {
+    title: 'Renovate Dashboard 🤖',
+  },
   suppressNotifications: [
     'prEditedNotification',
     'prIgnoreNotification',
