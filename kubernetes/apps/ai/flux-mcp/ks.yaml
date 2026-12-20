@@ -10,8 +10,11 @@ spec:
     labels:
       app.kubernetes.io/name: *appname
   dependsOn:
-    - name: toolhive-crds
-  path: ./kubernetes/apps/ai/mcp/flux-mcp/mcp
+    - name: volsync
+      namespace: volsync-system
+  components:
+    - ../../../../components/volsync/nfs-nas
+  path: ./kubernetes/apps/ai/flux-mcp/app
   prune: true
   sourceRef:
     kind: GitRepository
