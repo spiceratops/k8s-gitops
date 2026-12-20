@@ -15,7 +15,7 @@ spec:
       value: strict
     - name: RENOVATE_REDIS_URL
       value: redis://renovate-operator-dragonfly-db.renovate-system.svc.cluster.local:6379
-  image: ghcr.io/renovatebot/renovate:45.40.2
+  image: ghcr.io/renovatebot/renovate:45.40.4
   parallelism: 2
   provider:
     name: github
