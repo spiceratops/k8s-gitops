@@ -7,7 +7,6 @@ resources:
   - ./qdrant/ks.yaml
   - ./litellm/ks.yaml
   - ./opencode/ks.yaml
-  - ./toolhive/ks.yaml
   - ./hermes/ks.yaml
   - ./hindsight/ks.yaml
   - ./bifrost/ks.yaml
