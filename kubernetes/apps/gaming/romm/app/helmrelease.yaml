@@ -30,7 +30,7 @@ spec:
           app:
             image:
               repository: rommapp/romm
-              tag: 5.4.1
+              tag: 5.5.2
             resources:
               requests:
                 cpu: 10m
