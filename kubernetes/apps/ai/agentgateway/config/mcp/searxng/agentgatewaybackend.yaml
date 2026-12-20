@@ -1,0 +1,15 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: mcp-searxng
+  namespace: ai
+spec:
+  mcp:
+    targets:
+      - name: searxng
+        static:
+          host: searxng-mcp.ai.svc.cluster.local
+          path: /mcp
+          port: 3000
+          protocol: StreamableHTTP
