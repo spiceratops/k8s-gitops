@@ -13,7 +13,7 @@ spec:
       value: "true"
     - name: RENOVATE_INTERNAL_CHECKS_FILTER
       value: strict
-  image: ghcr.io/renovatebot/renovate:45.45.2
+  image: ghcr.io/renovatebot/renovate:45.45.3
   parallelism: 3
   provider:
     name: github
