@@ -23,7 +23,7 @@ spec:
           init-db:
             image:
               repository: ghcr.io/home-operations/postgres-init
-              tag: 18.7
+              tag: 19.0
             envFrom:
               - secretRef:
                   name: &secret immich-secret
@@ -37,7 +37,7 @@ spec:
           server:
             image:
               repository: ghcr.io/immich-app/immich-server
-              tag: v3.4.3
+              tag: v4.0.0
             env:
               TZ: ${TIMEZONE}
               IMMICH_CONFIG_FILE: /config/immich-config.yaml
@@ -92,7 +92,7 @@ spec:
           microservices:
             image:
               repository: ghcr.io/immich-app/immich-server
-              tag: v3.4.3
+              tag: v4.0.0
             envFrom:
               - secretRef:
                   name: *secret
@@ -128,7 +128,7 @@ spec:
           machine-learning:
             image:
               repository: ghcr.io/immich-app/immich-machine-learning
-              tag: v3.4.3
+              tag: v4.0.0
             env:
               MACHINE_LEARNING_PRELOAD__CLIP__TEXTUAL: ViT-B-16-SigLIP__webli
               MACHINE_LEARNING_PRELOAD__CLIP__VISUAL: ViT-B-16-SigLIP__webli
@@ -199,6 +199,13 @@ spec:
           gethomepage.dev/widget.key: "{{ `{{HOMEPAGE_VAR_IMMICH_API_KEY}}` }}"
           gethomepage.dev/widget.version: "2"
     persistence:
+      # v4: /cache is used for re-downloadable ephemeral data (geocoding etc.)
+      server-cache:
+        type: emptyDir
+        advancedMounts:
+          server:
+            server:
+              - path: /cache
       config:
         type: secret
         name: immich-secret

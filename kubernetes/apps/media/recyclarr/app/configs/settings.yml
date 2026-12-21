@@ -1,0 +1,5 @@
+---
+# Recyclarr v9 server settings. The schedule replaces the old cronjob.
+server:
+  schedule:
+    cron: 0 4 * * *
