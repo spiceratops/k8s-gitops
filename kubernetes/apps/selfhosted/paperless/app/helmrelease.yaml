@@ -29,7 +29,7 @@ spec:
           app:
             image:
               repository: ghcr.io/paperless-ngx/paperless-ngx
-              tag: 3.4.2@sha256:d704e84f88300eb6ab001ab15720a2330ff99169cf9f94d6b8fcc44b63a84c84
+              tag: 3.6.2@sha256:c73251886e7a45378371a3995a8dd29868e2e0473b02caf8c1da40f24df52628
             env:
               PAPERLESS_APPS: allauth.socialaccount.providers.openid_connect
               COMPOSE_PROJECT_NAME: paperless
@@ -69,7 +69,7 @@ spec:
           gotenberg:
             image:
               repository: docker.io/gotenberg/gotenberg
-              tag: 9.5.1
+              tag: 9.16.0
             ports:
               - containerPort: 3000
             command:
@@ -86,7 +86,7 @@ spec:
           tika:
             image:
               repository: docker.io/apache/tika
-              tag: 3.3.3.1-full@sha256:36f6f322d5ecf2d0ac12fbdda0fe904625aff73b3363328b35d21bdf9b4c650c
+              tag: 3.4.0.0-full@sha256:33d96e4c936b4bc716e9ca310a2e8d93f609be55571e9f777ae247e85462306f
             ports:
               - containerPort: 9998
             resources:

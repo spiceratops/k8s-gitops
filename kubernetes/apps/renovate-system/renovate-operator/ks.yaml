@@ -9,8 +9,6 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *appname
-  components:
-    - ../../../../components/dragonfly
   path: ./kubernetes/apps/renovate-system/renovate-operator/app
   prune: true
   sourceRef:

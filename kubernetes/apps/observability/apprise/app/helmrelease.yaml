@@ -20,7 +20,7 @@ spec:
             image:
               # https://hub.docker.com/r/caronc/apprise
               repository: docker.io/caronc/apprise
-              tag: 2.1.0
+              tag: 2.4.0
             env:
               TZ: ${TIMEZONE}
             probes:
