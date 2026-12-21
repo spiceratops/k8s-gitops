@@ -37,7 +37,7 @@ spec:
           server:
             image:
               repository: ghcr.io/immich-app/immich-server
-              tag: v4.0.0
+              tag: v4.0.1
             env:
               TZ: ${TIMEZONE}
               IMMICH_CONFIG_FILE: /config/immich-config.yaml
@@ -92,7 +92,7 @@ spec:
           microservices:
             image:
               repository: ghcr.io/immich-app/immich-server
-              tag: v4.0.0
+              tag: v4.0.1
             envFrom:
               - secretRef:
                   name: *secret
