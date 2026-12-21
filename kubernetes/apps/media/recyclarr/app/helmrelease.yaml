@@ -1,5 +1,7 @@
 ---
 # yaml-language-server: $schema=https://kube-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# Recyclarr v9: the image now runs a persistent server that schedules syncs
+# itself (settings.yml); the old cronjob + `sync` args pattern is gone.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -15,38 +17,67 @@ spec:
   values:
     controllers:
       recyclarr:
-        type: cronjob
+        type: deployment
         annotations:
           reloader.stakater.com/auto: "true"
-        cronjob:
-          schedule: "@daily"
-        containers:
-          app:
-            image:
-              repository: ghcr.io/recyclarr/recyclarr
-              tag: 8.8.1
-            args:
-              - sync
-            env:
-              TZ: ${TIMEZONE}
-            envFrom:
-              - secretRef:
-                  name: recyclarr-secret
-            resources:
-              requests:
-                cpu: 10m
-                memory: 64M
-              limits:
-                memory: 128M
         pod:
           securityContext:
             runAsUser: 1000
             runAsGroup: 1000
             fsGroup: 1000
             fsGroupChangePolicy: OnRootMismatch
+        containers:
+          app:
+            image:
+              repository: ghcr.io/recyclarr/recyclarr
+              tag: 9.2.0
+            env:
+              TZ: ${TIMEZONE}
+              RECYCLARR_DATA_DIR: /data
+            envFrom:
+              - secretRef:
+                  name: recyclarr-secret
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /livez
+                    port: &port 7983
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /readyz
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+            resources:
+              requests:
+                cpu: 10m
+                memory: 128M
+              limits:
+                memory: 256M
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
     persistence:
       config:
         existingClaim: "{{ .Release.Name }}"
+        advancedMounts:
+          recyclarr:
+            app:
+              - path: /config
+              - path: /data
+                subPath: data
       config-file:
         type: configMap
         name: recyclarr-configmap
@@ -54,7 +85,16 @@ spec:
           - path: /config/recyclarr.yml
             subPath: recyclarr.yml
             readOnly: true
+          - path: /config/settings.yml
+            subPath: settings.yml
+            readOnly: true
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
     service:
       app:
         controller: recyclarr
-        enabled: false
+        ports:
+          http:
+            port: *port
