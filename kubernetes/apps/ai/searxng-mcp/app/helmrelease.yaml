@@ -28,7 +28,7 @@ spec:
           mcp:
             image:
               repository: docker.io/isokoliuk/mcp-searxng
-              tag: 2.14.0
+              tag: 2.15.0
             env:
               TZ: "${TIMEZONE}"
               MCP_TRANSPORT:
