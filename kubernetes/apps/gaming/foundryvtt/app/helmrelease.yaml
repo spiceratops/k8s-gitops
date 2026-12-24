@@ -31,7 +31,7 @@ spec:
           app:
             image:
               repository: ghcr.io/felddy/foundryvtt
-              tag: 14.371.1
+              tag: 14.371.2
             resources:
               requests:
                 memory: 512Mi
