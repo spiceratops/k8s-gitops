@@ -27,7 +27,7 @@ spec:
           mcp:
             image:
               repository: ghcr.io/sirkirby/unifi-network-mcp
-              tag: 0.60.4@sha256:1849ff6f797237700d7ce6250ff08b1f934e47a878a6325851c47a9886b23486
+              tag: 0.64.0@sha256:295d69498b200615f5516ba97eb81ebe51ac25ed9ba07c9b915d0aab8e3963cf
             env:
               TZ: "${TIMEZONE}"
               UNIFI_MCP_ALLOWED_HOSTS:
