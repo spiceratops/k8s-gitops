@@ -36,7 +36,7 @@ cluster:
   clusterName: main
   controlPlane:
     endpoint: https://k8s.internal:6443
-  token: op://sc-secrets/talos/CLUSTER_TOKEN
+  token: op://sc-secrets/talos/CLUSTER_BOOTSTRAP_TOKEN
   aggregatorCA:
     crt: op://sc-secrets/talos/CLUSTER_AGGREGATORCA_CRT
     key: op://sc-secrets/talos/CLUSTER_AGGREGATORCA_KEY
