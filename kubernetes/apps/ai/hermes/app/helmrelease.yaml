@@ -68,6 +68,7 @@ spec:
               HERMES_DASHBOARD_HOST: 0.0.0.0
               HERMES_DASHBOARD_PORT: "9119"
               HERMES_DASHBOARD_OIDC_ISSUER: https://id.${SECRET_DOMAIN}
+              HERMES_DASHBOARD_PUBLIC_URL: https://hermes.${SECRET_DOMAIN}
               HERMES_DISABLE_LAZY_INSTALLS: "true"
               HERMES_HOME: /opt/data
               HERMES_WRITE_SAFE_ROOT: /opt/data
