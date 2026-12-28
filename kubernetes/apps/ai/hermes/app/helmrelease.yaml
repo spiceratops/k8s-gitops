@@ -139,9 +139,6 @@ spec:
         ports:
           webapp:
             appProtocol: kubernetes.io/wss
-            port: 9120
-          dashboard:
-            appProtocol: kubernetes.io/wss
             port: 9119
           api:
             port: 8642
@@ -159,19 +156,6 @@ spec:
           gethomepage.dev/enabled: "true"
           gethomepage.dev/group: AI
           gethomepage.dev/name: Hermes Webapp
-      dashboard:
-        hostnames: ["{{ .Release.Name }}-dash.${SECRET_DOMAIN}"]
-        parentRefs:
-          - name: envoy-internal
-            namespace: networking
-        rules:
-          - backendRefs:
-              - identifier: app
-                port: dashboard
-        annotations:
-          gethomepage.dev/enabled: "true"
-          gethomepage.dev/group: AI
-          gethomepage.dev/name: Hermes Dashboard
     persistence:
       data:
         existingClaim: "{{ .Release.Name }}"
