@@ -36,8 +36,8 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/bjw-s-labs/scrypted
-              tag: 0.141.0@sha256:c9e82faec2e27debeba03fd8d4bdb2aa53cdaf0f3f8aa77c04312a047db4c2ea
+              repository: ghcr.io/koush/scrypted
+              tag: v0.149.0-noble-full@sha256:63bb25b34ab844109c8cd9b5702a1a62970fae34e3492d395aad82570412ace1
             probes:
               liveness:
                 enabled: true

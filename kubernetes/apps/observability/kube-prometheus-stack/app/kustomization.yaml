@@ -5,6 +5,7 @@ namespace: observability
 resources:
   - ./externalsecret.yaml
   - ./alertmanagerconfig.yaml
+  - ./prometheusrule.yaml
   - ./scrapeconfig.yaml
   - ./helmrelease.yaml
   - ./grafanadashboard.yaml
