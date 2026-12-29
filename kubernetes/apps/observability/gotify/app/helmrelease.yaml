@@ -19,6 +19,12 @@ spec:
           postgres: "true"
         annotations:
           reloader.stakater.com/auto: "true"
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: Gotify
+          gethomepage.dev/description: Notifications
+          gethomepage.dev/group: Observability
+          gethomepage.dev/icon: gotify.png
+          gethomepage.dev/href: "https://gotify.${SECRET_DOMAIN}"
         initContainers:
           init-db:
             image:

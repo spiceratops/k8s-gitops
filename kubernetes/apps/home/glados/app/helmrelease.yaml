@@ -16,6 +16,12 @@ spec:
     controllers:
       glados:
         annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: GLaDOS
+          gethomepage.dev/description: Voice Assistant
+          gethomepage.dev/group: Home
+          gethomepage.dev/icon: glados.png
+          gethomepage.dev/href: "https://glados.${SECRET_DOMAIN}"
           reloader.stakater.com/auto: "true"
         containers:
           app:

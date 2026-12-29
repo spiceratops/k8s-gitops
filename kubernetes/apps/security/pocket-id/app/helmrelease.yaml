@@ -26,6 +26,12 @@ spec:
           postgres: "true"
         annotations:
           reloader.stakater.com/auto: "true"
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: Pocket ID
+          gethomepage.dev/description: OIDC Provider
+          gethomepage.dev/group: Security
+          gethomepage.dev/icon: pocket-id.png
+          gethomepage.dev/href: "https://id.${SECRET_DOMAIN}"
         initContainers:
           init-db:
             image:

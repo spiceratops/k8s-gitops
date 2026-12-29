@@ -15,6 +15,13 @@ spec:
   values:
     controllers:
       karma:
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: Karma
+          gethomepage.dev/description: Alert Dashboard
+          gethomepage.dev/group: Observability
+          gethomepage.dev/icon: karma.png
+          gethomepage.dev/href: "https://karma.${SECRET_DOMAIN}"
         replicas: 2
         strategy: RollingUpdate
         containers:

@@ -16,6 +16,12 @@ spec:
     controllers:
       qbittorrent:
         annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: qBittorrent
+          gethomepage.dev/description: Torrent Client
+          gethomepage.dev/group: Downloaders
+          gethomepage.dev/icon: qbittorrent.png
+          gethomepage.dev/href: "https://qbittorrent.${SECRET_DOMAIN}"
           reloader.stakater.com/auto: "true"
         containers:
           app:
