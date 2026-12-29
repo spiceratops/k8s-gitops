@@ -28,7 +28,7 @@ spec:
       persistentVolume:
         enabled: true
         storageClassName: ceph-block
-        size: 20Gi
+        size: 50Gi
       retentionPeriod: 14d
       route:
         enabled: true

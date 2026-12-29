@@ -13,6 +13,7 @@ resources:
   - ./kromgo/ks.yaml
   # - ./netalertx/ks.yaml
   - ./victoria-logs/ks.yaml
+  - ./vector-aggregator/ks.yaml
   - ./fluent-bit/ks.yaml
   - ./gotify/ks.yaml
 components:
