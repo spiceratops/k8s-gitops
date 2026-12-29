@@ -1,0 +1,71 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: talos-node-logs
+spec:
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  datasources:
+    - datasourceName: victoria-logs
+      inputName: DS_VICTORIA_LOGS
+  rawJson: |-
+    {
+      "title": "Talos Node Logs",
+      "uid": "talos-node-logs",
+      "tags": ["talos", "logs"],
+      "timezone": "browser",
+      "refresh": "30s",
+      "time": { "from": "now-3h", "to": "now" },
+      "templating": {
+        "list": [
+          {
+            "name": "DS",
+            "label": "Datasource",
+            "type": "datasource",
+            "query": "victoriametrics-logs-datasource",
+            "refresh": 1,
+            "includeAll": false,
+            "current": {}
+          },
+          {
+            "name": "node",
+            "label": "Node",
+            "type": "query",
+            "datasource": { "type": "victoriametrics-logs-datasource", "uid": "${DS}" },
+            "query": "* | stats by (node) count() | sort by count() desc",
+            "refresh": 1,
+            "includeAll": true,
+            "multi": true,
+            "current": { "text": "All", "value": "$__all" }
+          }
+        ]
+      },
+      "panels": [
+        {
+          "id": 1,
+          "type": "logs",
+          "title": "Kernel logs (kmsg)",
+          "datasource": { "type": "victoriametrics-logs-datasource", "uid": "${DS}" },
+          "gridPos": { "h": 12, "w": 12, "x": 0, "y": 0 },
+          "targets": [
+            { "refId": "A", "expr": "facility:*{node=~\"$node\"} | keep msg,facility,talos-time,level,node", "queryType": "range", "datasource": { "type": "victoriametrics-logs-datasource", "uid": "${DS}" } }
+          ]
+        },
+        {
+          "id": 2,
+          "type": "logs",
+          "title": "Service logs (warnings and errors)",
+          "datasource": { "type": "victoriametrics-logs-datasource", "uid": "${DS}" },
+          "gridPos": { "h": 12, "w": 12, "x": 12, "y": 0 },
+          "targets": [
+            { "refId": "A", "expr": "level:(warn|error|fatal){node=~\"$node\",talos-service:*} | keep msg,talos-service,talos-time,level,node", "queryType": "range", "datasource": { "type": "victoriametrics-logs-datasource", "uid": "${DS}" } }
+          ]
+        }
+      ],
+      "schemaVersion": 39,
+      "version": 1
+    }

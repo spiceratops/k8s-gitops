@@ -57,7 +57,7 @@ spec:
               SMTP_HOST: smtp.${SECRET_DOMAIN}
               SMTP_PORT: 2525
               SMTP_FROM_NAME: Recipes
-              SMTP_FROM_EMAIL: "${SMTP_USER}"
+              SMTP_FROM_EMAIL: "recipes@${SECRET_DOMAIN}"
               SMTP_AUTH_STRATEGY: "NONE"
               OIDC_AUTH_ENABLED: true
               OIDC_CONFIGURATION_URL: https://id.${SECRET_DOMAIN}/.well-known/openid-configuration

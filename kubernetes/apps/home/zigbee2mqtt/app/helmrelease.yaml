@@ -16,6 +16,12 @@ spec:
     controllers:
       zigbee2mqtt:
         annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: Zigbee2MQTT
+          gethomepage.dev/description: Zigbee Bridge
+          gethomepage.dev/group: Home
+          gethomepage.dev/icon: zigbee2mqtt.png
+          gethomepage.dev/href: "https://z2m.${SECRET_DOMAIN}"
           reloader.stakater.com/auto: "true"
         pod:
           annotations:

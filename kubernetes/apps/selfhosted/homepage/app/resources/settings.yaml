@@ -7,6 +7,9 @@ title: Homepage
 searchDescriptions: true
 statusStyle: "dot"
 layout:
+  AI:
+    icon: mdi-robot-outline
+    tab: Main
   The Internets:
     style: row
     columns: 5
@@ -54,4 +57,19 @@ layout:
     tab: Admin
   Observability:
     icon: mdi-grafana
+    tab: Admin
+  Security:
+    icon: mdi-shield-account
+    tab: Admin
+  Selfhosted:
+    icon: mdi-home-lightning-bolt
+    tab: Main
+  Productivity:
+    icon: mdi-calendar-check
+    tab: Main
+  Music:
+    icon: mdi-music
+    tab: Main
+  OCI Registry:
+    icon: mdi-docker
     tab: Admin

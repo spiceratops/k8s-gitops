@@ -19,6 +19,12 @@ spec:
         strategy: RollingUpdate
         annotations:
           reloader.stakater.com/auto: "true"
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: LLDAP
+          gethomepage.dev/description: User Directory
+          gethomepage.dev/group: Security
+          gethomepage.dev/icon: lldap.png
+          gethomepage.dev/href: "https://lldap.${SECRET_DOMAIN}"
         initContainers:
           init-db:
             image:

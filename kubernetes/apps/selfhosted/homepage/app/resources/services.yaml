@@ -22,3 +22,28 @@
         widget:
           type: gatus
           url: http://gatus-sidecar.observability.svc.cluster.local:8080
+    - Victoria Logs:
+        href: https://victoria-logs.${SECRET_DOMAIN}
+        icon: victoriametrics.png
+        description: Log Search
+    - Prometheus:
+        href: https://prometheus.${SECRET_DOMAIN}
+        icon: prometheus.png
+        description: Metrics
+    - Headlamp:
+        href: https://headlamp.${SECRET_DOMAIN}
+        icon: headlamp.png
+        description: Kubernetes Dashboard
+- Infrastructure:
+    - Ceph:
+        href: https://rook.${SECRET_DOMAIN}
+        icon: rook-ceph.png
+        description: Storage Dashboard
+    - Renovate:
+        href: https://renovate.${SECRET_DOMAIN}
+        icon: renovate.png
+        description: Dependency Updates
+    - KGuardian:
+        href: https://kguardian.${SECRET_DOMAIN}
+        icon: mdi-kubernetes
+        description: Cluster Guardian

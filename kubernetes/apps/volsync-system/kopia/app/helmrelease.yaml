@@ -15,6 +15,12 @@ spec:
     controllers:
       kopia:
         annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: Kopia
+          gethomepage.dev/description: Backups
+          gethomepage.dev/group: Infrastructure
+          gethomepage.dev/icon: kopia.png
+          gethomepage.dev/href: "https://kopia.${SECRET_DOMAIN}"
           reloader.stakater.com/auto: "true"
         containers:
           app:

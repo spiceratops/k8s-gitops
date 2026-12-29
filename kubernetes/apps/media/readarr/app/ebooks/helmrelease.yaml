@@ -53,7 +53,7 @@ spec:
               TZ: ${TIMEZONE}
               READARR__INSTANCE_NAME: Readarr Ebooks
               READARR__PORT: &port 8787
-              READARR__APPLICATION_URL: ${HOSTNAME}
+              READARR__APPLICATION_URL: "readarr-ebooks.${SECRET_DOMAIN}"
               READARR__LOG_LEVEL: info
               READARR__AUTHENTICATION_REQUIRED: DisabledForLocalAddresses
               READARR__THEME: dark

@@ -32,6 +32,12 @@ spec:
         type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: Jellyfin
+          gethomepage.dev/description: Media Server
+          gethomepage.dev/group: Media
+          gethomepage.dev/icon: jellyfin.png
+          gethomepage.dev/href: "https://jellyfin.${SECRET_DOMAIN}"
         containers:
           app:
             image:

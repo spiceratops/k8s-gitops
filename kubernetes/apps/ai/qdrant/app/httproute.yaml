@@ -6,9 +6,8 @@ metadata:
 spec:
   hostnames: ["qdrant.${SECRET_DOMAIN}"]
   parentRefs:
-    - name: internal
-      namespace: network
-      sectionName: https
+    - name: envoy-internal
+      namespace: networking
   rules:
     - backendRefs:
         - name: *app

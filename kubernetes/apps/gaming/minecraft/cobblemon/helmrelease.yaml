@@ -106,11 +106,6 @@ spec:
         existingClaim: "{{ .Release.Name }}"
         globalMounts:
           - path: /data
-      # data:
-      #   existingClaim: nfs-games
-      #   globalMounts:
-      #     - path: /data
-      #       subPath: gameservers/minecraft-cobblemon
 
       tmp:
         enabled: true

@@ -23,6 +23,12 @@ spec:
     controllers:
       tinyauth:
         annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: TinyAuth
+          gethomepage.dev/description: Auth Gateway
+          gethomepage.dev/group: Security
+          gethomepage.dev/icon: tinyauth.png
+          gethomepage.dev/href: "https://tinyauth.${SECRET_DOMAIN}"
           reloader.stakater.com/auto: "true"
         containers:
           app:

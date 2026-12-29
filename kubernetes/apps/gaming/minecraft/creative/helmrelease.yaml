@@ -89,11 +89,6 @@ spec:
         existingClaim: "{{ .Release.Name }}"
         globalMounts:
           - path: /data
-      # data:
-      #   existingClaim: nfs-games
-      #   globalMounts:
-      #     - path: /data
-      #       subPath: gameservers/minecraft-creative
       tmp:
         enabled: true
         type: emptyDir

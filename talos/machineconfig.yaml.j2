@@ -232,6 +232,9 @@ config:
   crashLoopBackOff:
     maxContainerRestartPeriod: 60s
   imageMaximumGCAge: 168h
+  # The cluster ran out of the default 110-pod kubelet limit on two nodes,
+  # stalling scheduling cluster-wide (incl. every volsync backup job).
+  maxPods: 250
   maxParallelImagePulls: 3
   serializeImagePulls: false
   shutdownGracePeriod: 90s
