@@ -20,22 +20,23 @@ There is a template over at [onedr0p/flux-cluster-template](https://github.com/o
 
 ### Installation
 
-This semi hyper-converged cluster runs [Talos Linux](https://talos.dev), an immutable and ephemeral Linux distribution built for [Kubernetes](https://k8s.io), deployed on [Proxmox](https://www.proxmox.com/). [Rook](https://rook.io) then provides my workloads with persistent block, object, and file storage; while a seperate server running TrueNAS provides file storage for my media.
+This semi hyper-converged cluster runs [Talos Linux](https://talos.dev), an immutable and ephemeral Linux distribution built for [Kubernetes](https://k8s.io), on three bare-metal nodes. [Rook](https://rook.io) then provides my workloads with persistent block, object, and file storage; while a seperate server running TrueNAS provides file storage for my media.
 
-🔸 _[Click here](./talos/talconfig.yaml) to see my Talos configuration._
+🔸 _[Click here](./talos) to see my Talos configuration (Jinja2 templates rendered and applied with talosctl via the justfile)._
 
 ### Core Components
 
 - [actions-runner-controller](https://github.com/actions/actions-runner-controller): Self-hosted Github runners.
-- [cilium](https://cilium.io): Internal Kubernetes networking plugin.
+- [agentgateway](https://github.com/agentgateway/agentgateway): Gateway for AI and MCP traffic (LLM + tool routing).
 - [cert-manager](https://cert-manager.io): Creates SSL certificates for services in my Kubernetes cluster.
-- [external-dns](https://github.com/kubernetes-sigs/external-dns): Automatically manages DNS records from my cluster in a cloud DNS provider.
+- [cilium](https://cilium.io): Internal Kubernetes networking plugin, announcing LoadBalancer IPs via BGP (lb-ipam).
+- [envoy-gateway](https://gateway.envoyproxy.io): Gateway API implementation; internal and external Gateways in the `networking` namespace.
+- [external-dns](https://github.com/kubernetes-sigs/external-dns): Automatically manages DNS records from my cluster in my UniFi router DNS.
 - [external-secrets](https://external-secrets.io): Managed Kubernetes secrets using [1Password Connect](https://github.com/1Password/connect).
-- [ingress-nginx](https://github.com/kubernetes/ingress-nginx): Ingress controller for Kubernetes using NGINX as a reverse proxy and load balancer.
 - [rook](https://rook.io): Distributed block storage for peristent storage.
 - [sops](https://github.com/getsops/sops): Managed secrets for Kubernetes and Terraform which are commited to Git.
-- [tf-controller](https://github.com/weaveworks/tf-controller): additional Flux component used to run Terraform from within a Kubernetes cluster.
-- [volsync](https://github.com/backube/volsync) and [snapscheduler](https://github.com/backube/snapscheduler): Backup and recovery of persistent volume claims.
+- [victoria-logs](https://docs.victoriametrics.com/victorialogs/) and [fluent-bit](https://fluentbit.io): Pod, Talos service and kernel log collection and storage.
+- [volsync](https://github.com/backube/volsync): Backup and recovery of persistent volume claims (kopia to the NAS).
 
 ### GitOps
 
@@ -64,13 +65,13 @@ Below is a a high level look at the layout of how my directory structure with Fl
 
 | Name                         | CIDR              |
 |------------------------------|-------------------|
-| Kubernetes nodes             | `192.168.1.0/24`     |
+| Kubernetes nodes             | `192.168.10.0/24` |
 | Kubernetes pods              | `10.244.0.0/16`   |
 | Kubernetes services          | `10.245.0.0/16`   |
-| Kubernetes external services | `192.168.15.0/24` |
+| Kubernetes external services | `192.168.11.0/24` |
 
-- [cilium](https://github.com/cilium/cilium) is configured with the `io.cilium/lb-ipam-ips` annotation to expose Kubernetes services with their own IP over L3 (BGP), which is configured on my router. L2 (ARP) can also be announced in addition to L3 via the `io.cilium/lb-ipam-layer2` label.
-- [cloudflared](https://github.com/cloudflare/cloudflared) provides a [secure tunnel](https://www.cloudflare.com/products/tunnel) for [Cloudflare](https://www.cloudflare.com) to ingress into [ingress-nginx](https://github.com/kubernetes/ingress-nginx), my ingress controller.
+- [cilium](https://github.com/cilium/cilium) is configured with the `lbipam.cilium.io/ips` annotation to expose Kubernetes services with their own IP over L3 (BGP), which is configured on my router. L2 (ARP) can also be announced in addition to L3 via the `io.cilium/lb-ipam-layer2` label.
+- [cloudflared](https://github.com/cloudflare/cloudflared) provides a [secure tunnel](https://www.cloudflare.com/products/tunnel) for [Cloudflare](https://www.cloudflare.com) to ingress into [envoy-gateway](https://gateway.envoyproxy.io), my Gateway API implementation.
 
 🔸 _[Click here](./kubernetes/apps/networking/cloudflared/app/configs/config.yaml) to see my `cloudflared` configuration._
 
@@ -84,9 +85,9 @@ Opnsense resolves DNS queries via [Adguardhome](https://github.com/0xERR0R/block
 
 ### External DNS
 
-[external-dns](https://github.com/kubernetes-sigs/external-dns) is deployed in my cluster and configured to sync DNS records to [Cloudflare](https://www.cloudflare.com/) using ingresses `external-dns.alpha.kubernetes.io/target` annotation.
+[external-dns](https://github.com/kubernetes-sigs/external-dns) is deployed in my cluster and configured to sync internal DNS records (from Gateway API `HTTPRoute`s) to my UniFi router DNS.
 
-External-DNS is also used to sync internal records to Adguardhome and Unifi DNS
+External-DNS is also used to sync records to Adguardhome and Unifi DNS
 
 ---
 
