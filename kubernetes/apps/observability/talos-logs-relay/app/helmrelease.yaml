@@ -1,0 +1,133 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluent/fluent-bit-helm/master/charts/fluent-bit-collector/values.schema.json
+# talos-logs-relay: receives Talos system logs (machine.logging) and kernel
+# logs (KmsgLogConfig) on 127.0.0.1:6050 from the host network namespace and
+# ships them to VictoriaLogs. Runs on every node so collection keeps working
+# even when the CNI / control plane is down.
+# Design borrowed from onedr0p/home-ops (talos-logs-relay).
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app talos-logs-relay
+  namespace: observability
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: fluent-bit-collector
+  interval: 30m
+  # talos/machineconfig.yaml.j2 sends to 127.0.0.1:6050 from the host
+  # network namespace; add the node name env for the add_node lua below.
+  postRenderers:
+    - kustomize:
+        patches:
+          - patch: |-
+              apiVersion: apps/v1
+              kind: DaemonSet
+              metadata:
+                name: talos-logs-relay
+              spec:
+                template:
+                  spec:
+                    hostNetwork: true
+                    dnsPolicy: ClusterFirstWithHostNet
+                    containers:
+                      - name: fluent-bit
+                        env:
+                          - name: NODE_NAME
+                            valueFrom:
+                              fieldRef:
+                                fieldPath: spec.nodeName
+            target:
+              kind: DaemonSet
+              name: talos-logs-relay
+  values:
+    fullnameOverride: *app
+    serviceAccount:
+      create: false
+    rbac:
+      create: false
+    automountServiceAccountToken: false
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        memory: 128Mi
+    serviceMonitor:
+      enabled: true
+    hostVolumes: []
+    storage:
+      enabled: true
+      hostPath: /var/lib/talos-logs-relay
+    luaScripts:
+      # Kernel lines end in a newline.
+      strip_newline.lua: |
+        function strip_newline(tag, ts, record)
+          local m = record["msg"]
+          if type(m) == "string" and m:sub(-1) == "\n" then
+            record["msg"] = m:sub(1, -2)
+            return 2, ts, record
+          end
+          return 0, ts, record
+        end
+      # Talos does not add the node identity to forwarded log lines
+      # (upstream does it via KmsgLogConfig extraTags, which needs talosctl
+      # >= 1.15); inject it from the pod's NODE_NAME env instead.
+      add_node.lua: |
+        function add_node(tag, ts, record)
+          record["node"] = os.getenv("NODE_NAME")
+          return 2, ts, record
+        end
+    config:
+      service:
+        flush: 5
+        storage.max_chunks_up: 16
+        storage.backlog.mem_limit: 16M
+        scheduler.cap: 30
+      pipeline:
+        # A record larger than buffer_size is lost. JSON escaping can grow a
+        # 64KiB Talos line up to six times, and VictoriaLogs skips lines over
+        # 256KiB.
+        inputs:
+          - name: tcp
+            alias: talos
+            tag: talos
+            listen: 127.0.0.1
+            port: 6050
+            buffer_size: 256
+            chunk_size: 64
+            storage.type: filesystem
+        # The "kernel" service duplicates the lines that KmsgLogConfig
+        # sends. The console dashboard polls machined every second.
+        filters:
+          - name: grep
+            match: talos
+            exclude: $talos-service ^kernel$
+          - name: grep
+            match: talos
+            logical_op: and
+            exclude:
+              - $talos-service ^machined$
+              - $msg match\swith\sservice\s"dashboard"
+          - name: lua
+            match: talos
+            script: /fluent-bit/scripts/strip_newline.lua
+            call: strip_newline
+          - name: lua
+            match: talos
+            script: /fluent-bit/scripts/add_node.lua
+            call: add_node
+          - name: modify
+            match: talos
+            hard_rename: talos-level level
+        outputs:
+          - name: http
+            alias: victorialogs
+            match: talos
+            host: victoria-logs-server.observability.svc.cluster.local
+            port: 9428
+            uri: /insert/jsonline?_msg_field=msg&_time_field=talos-time&_stream_fields=node,talos-service,facility
+            format: json_lines
+            json_date_key: false
+            retry_limit: no_limits
+            storage.total_limit_size: 256M

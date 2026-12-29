@@ -8,15 +8,14 @@ machine:
     rbac: true
     apidCheckExtKeyUsage: true
     diskQuotaSupport: true
-  # Ship service logs (machined, etcd, kubelet, ...) to vector-aggregator,
-  # which forwards them to VictoriaLogs. IP = VECTOR_AGGREGATOR_LB_IP in
-  # kubernetes/components/substitutions/cluster-settings.yaml.
+  # Ship service logs (machined, etcd, kubelet, ...) to talos-logs-relay
+  # (observability namespace), which listens on 127.0.0.1:6050 on the host
+  # network of every node and forwards them to VictoriaLogs. Localhost keeps
+  # log shipping working even when the CNI / control plane is down.
   logging:
     destinations:
-      - endpoint: "tcp://192.168.11.30:6000/"
+      - endpoint: "tcp://127.0.0.1:6050/"
         format: "json_lines"
-        extraTags:
-          talos-source: services
   sysctls:
     fs.inotify.max_user_watches: "1048576"     # Watchdog
     fs.inotify.max_user_instances: "8192"      # Watchdog
@@ -133,14 +132,14 @@ kind: WatchdogTimerConfig
 device: /dev/watchdog0
 timeout: 5m
 ---
-# Kernel (dmesg) logs -> vector-aggregator -> VictoriaLogs.
-# Same endpoint as machine.logging.destinations above.
+# Kernel (dmesg) logs -> talos-logs-relay -> VictoriaLogs.
+# Same endpoint as machine.logging.destinations above. No extraTags here:
+# that field needs talosctl >= 1.15 to apply, and the relay injects the
+# node identity itself (see talos-logs-relay add_node.lua).
 apiVersion: v1alpha1
 kind: KmsgLogConfig
 name: remote-kmsg
-url: tcp://192.168.11.30:6000/
-extraTags:
-  talos-source: kernel
+url: tcp://127.0.0.1:6050/
 ---
 apiVersion: v1alpha1
 kind: OOMConfig
