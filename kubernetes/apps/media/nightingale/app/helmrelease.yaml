@@ -46,7 +46,7 @@ spec:
     route:
       app:
         hostnames:
-          - karaoke.${SECRET_DOMAIN}"
+          - karaoke.${SECRET_DOMAIN}
         parentRefs:
           - name: envoy-internal
             namespace: networking

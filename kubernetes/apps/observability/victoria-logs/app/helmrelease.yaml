@@ -28,7 +28,7 @@ spec:
       persistentVolume:
         enabled: true
         storageClassName: ceph-block
-        size: 50Gi
+        size: 20Gi
       retentionPeriod: 14d
       route:
         enabled: true
@@ -36,7 +36,7 @@ spec:
           - victoria-logs.${SECRET_DOMAIN}
         parentRefs:
           - name: envoy-internal
-            namespace: network
+            namespace: networking
         extraRules:
           - filters:
               - type: RequestRedirect
