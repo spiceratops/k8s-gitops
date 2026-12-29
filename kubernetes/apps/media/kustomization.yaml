@@ -12,7 +12,7 @@ resources:
   - ./sonarr/ks.yaml
   - ./flaresolverr/ks.yaml
   # - ./jellyseer/ks.yaml
-  # - ./navidrome/ks.yaml
+  - ./navidrome/ks.yaml
   - ./feishin/ks.yaml
   - ./readarr/ks.yaml
   - ./audiobookshelf/ks.yaml

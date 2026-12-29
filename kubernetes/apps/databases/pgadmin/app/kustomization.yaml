@@ -4,5 +4,4 @@ kind: Kustomization
 namespace: databases
 resources:
   - ./externalsecret.yaml
-  # - ./volsync.yaml
   - ./helmrelease.yaml

@@ -102,7 +102,9 @@ spec:
         globalMounts:
           - path: /.npm
       recs:
-        existingClaim: nfs-nvr
+        type: nfs
+        server: nas.${PUBLIC_DOMAIN}
+        path: /mnt/tank/nvr/scrypted
         advancedMounts:
           scrypted:
             app:

@@ -88,7 +88,9 @@ spec:
             app:
               - path: /config/gamefiles
       data:
-        existingClaim: nfs-games
+        type: nfs
+        server: nas.${PUBLIC_DOMAIN}
+        path: /mnt/tank/games
         globalMounts:
           - subPath: gameservers/satisfactory/backup
             path: /backup
