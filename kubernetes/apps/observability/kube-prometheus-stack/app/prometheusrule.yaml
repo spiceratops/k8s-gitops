@@ -1,0 +1,63 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: node-thermal-rules
+spec:
+  groups:
+    - name: node-thermal.rules
+      rules:
+        # k8s-cp03 (AMD SoC) hard-dies after thermal runaway on its I/O-die
+        # sensor: observed 59C -> 77C in 2 minutes, dead 60s later; the same
+        # sensor spikes to ~90C within minutes of every boot. This alert is
+        # the early warning for that failure mode (and any other sensor
+        # runaway cluster-wide).
+        - alert: NodeSensorThermalCritical
+          annotations:
+            summary:
+              Sensor {{ $labels.chip }}/{{ $labels.sensor }} on {{ $labels.instance }}
+              is above 85C for 5 minutes.
+            description:
+              A hardware sensor is running critically hot. On k8s-cp03 this
+              pattern precedes hard node deaths (SoC thermal runaway).
+          expr: node_hwmon_temp_celsius > 85
+          for: 5m
+          labels:
+            severity: critical
+        - alert: NodeSensorThermalWarning
+          annotations:
+            summary:
+              Sensor {{ $labels.chip }}/{{ $labels.sensor }} on {{ $labels.instance }}
+              is above 80C for 30 minutes.
+            description:
+              A hardware sensor is running hot for a sustained period
+              (NVMe composite temperature sensors on k8s-cp03 sit here).
+          expr: node_hwmon_temp_celsius > 80
+          for: 30m
+          labels:
+            severity: warning
+        # NVMe drives: warn before the operating limit, critical at it.
+        - alert: NvmeNearOperatingLimit
+          annotations:
+            summary:
+              Drive {{ $labels.device }} on {{ $labels.instance }} is within
+              10C of its operating temperature limit.
+          expr: |
+            smartctl_device_temperature{temperature_type="current"}
+              > on(device, instance)
+            (smartctl_device_temperature{temperature_type="op_limit_max"} - 10)
+          for: 15m
+          labels:
+            severity: warning
+        - alert: NvmeAtOperatingLimit
+          annotations:
+            summary:
+              Drive {{ $labels.device }} on {{ $labels.instance }} has reached
+              its operating temperature limit.
+          expr: |
+            smartctl_device_temperature{temperature_type="current"}
+              >= on(device, instance)
+            smartctl_device_temperature{temperature_type="op_limit_max"}
+          for: 10m
+          labels:
+            severity: critical
