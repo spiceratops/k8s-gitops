@@ -41,9 +41,6 @@ endpoints:
     group: internal
     url: https://nas.${SECRET_DOMAIN}
     interval: 1m
-    client:
-      # NAS uses a self-signed certificate
-      insecure: true
     ui:
       hide-hostname: true
       hide-url: true
