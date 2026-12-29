@@ -11,6 +11,9 @@ spec:
   datasource:
     type: victoriametrics-logs-datasource
     name: victoria-logs
+    # Pinned uid so dashboards can reference the datasource directly
+    # (avoiding ${...} variable syntax that breaks Flux postBuild envsubst).
+    uid: victoria-logs
     access: proxy
     url: http://victoria-logs-server.observability.svc.cluster.local:9428
   plugins:

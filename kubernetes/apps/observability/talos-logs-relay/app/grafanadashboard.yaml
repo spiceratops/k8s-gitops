@@ -9,9 +9,10 @@ spec:
   instanceSelector:
     matchLabels:
       grafana.internal/instance: grafana
-  datasources:
-    - datasourceName: victoria-logs
-      inputName: DS_VICTORIA_LOGS
+  # NOTE: datasource is referenced by pinned uid "victoria-logs"
+  # (see victoria-logs/app/grafanadatasource.yaml). Do not use dollar-brace
+  # variable syntax in rawJson: Flux postBuild envsubst runs in strict
+  # mode over all manifests and fails the whole kustomization on it.
   rawJson: |-
     {
       "title": "Talos Node Logs",
@@ -23,19 +24,10 @@ spec:
       "templating": {
         "list": [
           {
-            "name": "DS",
-            "label": "Datasource",
-            "type": "datasource",
-            "query": "victoriametrics-logs-datasource",
-            "refresh": 1,
-            "includeAll": false,
-            "current": {}
-          },
-          {
             "name": "node",
             "label": "Node",
             "type": "query",
-            "datasource": { "type": "victoriametrics-logs-datasource", "uid": "${DS}" },
+            "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victoria-logs" },
             "query": "* | stats by (node) count() | sort by count() desc",
             "refresh": 1,
             "includeAll": true,
@@ -49,20 +41,20 @@ spec:
           "id": 1,
           "type": "logs",
           "title": "Kernel logs (kmsg)",
-          "datasource": { "type": "victoriametrics-logs-datasource", "uid": "${DS}" },
+          "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victoria-logs" },
           "gridPos": { "h": 12, "w": 12, "x": 0, "y": 0 },
           "targets": [
-            { "refId": "A", "expr": "facility:*{node=~\"$node\"} | keep msg,facility,talos-time,level,node", "queryType": "range", "datasource": { "type": "victoriametrics-logs-datasource", "uid": "${DS}" } }
+            { "refId": "A", "expr": "facility:*{node=~\"$node\"} | keep msg,facility,talos-time,level,node", "queryType": "range", "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victoria-logs" } }
           ]
         },
         {
           "id": 2,
           "type": "logs",
           "title": "Service logs (warnings and errors)",
-          "datasource": { "type": "victoriametrics-logs-datasource", "uid": "${DS}" },
+          "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victoria-logs" },
           "gridPos": { "h": 12, "w": 12, "x": 12, "y": 0 },
           "targets": [
-            { "refId": "A", "expr": "level:(warn|error|fatal){node=~\"$node\",talos-service:*} | keep msg,talos-service,talos-time,level,node", "queryType": "range", "datasource": { "type": "victoriametrics-logs-datasource", "uid": "${DS}" } }
+            { "refId": "A", "expr": "level:(warn|error|fatal){node=~\"$node\",talos-service:*} | keep msg,talos-service,talos-time,level,node", "queryType": "range", "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victoria-logs" } }
           ]
         }
       ],
