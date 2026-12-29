@@ -44,7 +44,9 @@ spec:
               AGENTMAIL_API_KEY:
                 valueFrom:
                   secretKeyRef:
-                    name: agentmail-mcp-app-secret
+                    # ExternalSecret agentmail-mcp-app targets secret name
+                    # "agentmail-mcp-secret" (see externalsecret.yaml).
+                    name: agentmail-mcp-secret
                     key: AGENTMAIL_API_KEY
             ports:
               - name: http
