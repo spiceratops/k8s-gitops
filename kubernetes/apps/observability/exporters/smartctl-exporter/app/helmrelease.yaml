@@ -26,8 +26,12 @@ spec:
   values:
     fullnameOverride: ${APP}
     config:
+      # Monitor all NVMe devices: nvme0/1/2 names shuffle between reboots
+      # on these nodes, so scanning all three is the only reliable option.
       devices:
         - /dev/nvme0n1
+        - /dev/nvme1n1
+        - /dev/nvme2n1
     serviceMonitor:
       enabled: true
     prometheusRules:
