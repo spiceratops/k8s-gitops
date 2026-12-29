@@ -8,6 +8,15 @@ machine:
     rbac: true
     apidCheckExtKeyUsage: true
     diskQuotaSupport: true
+  # Ship service logs (machined, etcd, kubelet, ...) to vector-aggregator,
+  # which forwards them to VictoriaLogs. IP = VECTOR_AGGREGATOR_LB_IP in
+  # kubernetes/components/substitutions/cluster-settings.yaml.
+  logging:
+    destinations:
+      - endpoint: "tcp://192.168.11.30:6000/"
+        format: "json_lines"
+        extraTags:
+          talos-source: services
   sysctls:
     fs.inotify.max_user_watches: "1048576"     # Watchdog
     fs.inotify.max_user_instances: "8192"      # Watchdog
@@ -123,6 +132,15 @@ apiVersion: v1alpha1
 kind: WatchdogTimerConfig
 device: /dev/watchdog0
 timeout: 5m
+---
+# Kernel (dmesg) logs -> vector-aggregator -> VictoriaLogs.
+# Same endpoint as machine.logging.destinations above.
+apiVersion: v1alpha1
+kind: KmsgLogConfig
+name: remote-kmsg
+url: tcp://192.168.11.30:6000/
+extraTags:
+  talos-source: kernel
 ---
 apiVersion: v1alpha1
 kind: OOMConfig
