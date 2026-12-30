@@ -9,6 +9,13 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *appname
+  components:
+    - ../../../../components/volsync/nfs-nas
+  dependsOn:
+    - name: volsync
+      namespace: volsync-system
+    - name: rook-ceph
+      namespace: rook-ceph
   path: ./kubernetes/apps/gaming/willows-games/app
   prune: true
   sourceRef:

@@ -15,6 +15,7 @@ spec:
   values:
     defaultPodOptions:
       securityContext:
+        runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
@@ -28,7 +29,7 @@ spec:
           app:
             image:
               repository: registry.${SECRET_DOMAIN}/willows-games
-              tag: v1.1.0
+              tag: v1.3.1
             resources:
               requests:
                 cpu: 50m
@@ -42,6 +43,8 @@ spec:
         ports:
           http:
             port: &port 8080
+          dashboard:
+            port: &dash_port 8081
     route:
       app:
         hostnames:
@@ -60,3 +63,22 @@ spec:
           gethomepage.dev/group: Gaming
           gethomepage.dev/icon: mdi-gamepad-variant
           gethomepage.dev/name: Willow's Games
+      dashboard:
+        hostnames:
+          - "{{ .Release.Name }}-dash.${SECRET_DOMAIN}"
+        parentRefs:
+          - name: envoy-internal
+            namespace: networking
+        rules:
+          - backendRefs:
+              - identifier: dashboard
+                port: *dash_port
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/description: Stats
+          gethomepage.dev/group: Gaming
+          gethomepage.dev/icon: mdi-gamepad-variant
+          gethomepage.dev/name: Willow's Games Dashboard
+    persistence:
+      data:
+        existingClaim: "{{ .Release.Name }}"
