@@ -37,6 +37,9 @@ spec:
                 memory: 200Mi
             env:
               TZ: ${TIMEZONE}
+            envFrom:
+              - secretRef:
+                  name: willows-games-secret
     service:
       app:
         controller: willows-games
