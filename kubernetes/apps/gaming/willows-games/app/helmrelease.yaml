@@ -43,7 +43,9 @@ spec:
         ports:
           http:
             port: &port 8080
-          dashboard:
+      dashboard:
+        ports:
+          http:
             port: &dash_port 8081
     route:
       app:
@@ -71,7 +73,7 @@ spec:
             namespace: networking
         rules:
           - backendRefs:
-              - identifier: *app
+              - identifier: dashboard
                 port: *dash_port
         annotations:
           gethomepage.dev/enabled: "true"
