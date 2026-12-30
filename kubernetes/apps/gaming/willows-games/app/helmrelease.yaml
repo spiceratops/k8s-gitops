@@ -60,7 +60,7 @@ spec:
             sectionName: https
         rules:
           - backendRefs:
-              - name: *app
+              - name: willows-games-app
                 port: *port
         annotations:
           gethomepage.dev/enabled: "true"
