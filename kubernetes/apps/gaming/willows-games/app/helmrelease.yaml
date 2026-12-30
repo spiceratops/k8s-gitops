@@ -71,7 +71,7 @@ spec:
             namespace: networking
         rules:
           - backendRefs:
-              - identifier: dashboard
+              - identifier: *app
                 port: *dash_port
         annotations:
           gethomepage.dev/enabled: "true"
