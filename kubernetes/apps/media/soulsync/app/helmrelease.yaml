@@ -22,7 +22,7 @@ spec:
           app:
             image:
               repository: boulderbadgedad/soulsync
-              tag: latest@sha256:6acc4e54a8db4006a3abba6c1f0289616895315722442d828cc027204a14e6e3
+              tag: latest@sha256:a903e3354b256f97fe0b380180e46af6b17c12ea741110fa66001ded1a8d6e09
             env:
               TZ: ${TIMEZONE}
               PUID: 1000
