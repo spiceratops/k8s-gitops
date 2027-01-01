@@ -22,20 +22,32 @@ spec:
     name: kguardian
   interval: 1h
   values:
-    controller:
-      excludedNamespaces:
-        - kguardian
+    ai:
+      enabled: true
+      provider: openai
+      baseUrl: http://agentgateway.ai.svc.cluster.local:8080/v1
+      model: mistral/mistral-5-nano
+      mcp:
+        enabled: true
+        auth:
+          allowUnauthenticated: true
+      secret: kguardian-secret
     broker:
       resources:
         limits:
-          memory: 1024Mi
-        requests:
-          cpu: "2"
-          memory: 512Mi
+          memory: 2Gi
+    controller:
+      excludedNamespaces:
+        - kguardian
     database:
+      persistence:
+        storageClassName: miroir-local
+        size: 10Gi
       resources:
         limits:
-          memory: 512Mi
-        requests:
-          cpu: "1"
-          memory: 256Mi
+          cpu: 4
+          memory: 1Gi
+    llmBridge:
+      replicaCount: 1
+    telemetry:
+      enabled: false

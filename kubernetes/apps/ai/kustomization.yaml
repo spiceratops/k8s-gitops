@@ -19,6 +19,7 @@ resources:
   - ./kubectl-mcp/ks.yaml
   - ./kubesearch-mcp/ks.yaml
   - ./unifi-network-mcp/ks.yaml
+  - ./memini/ks.yaml
 components:
   - ../../components/namespace
   - ../../components/repos
