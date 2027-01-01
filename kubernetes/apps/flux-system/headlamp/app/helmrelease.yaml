@@ -25,45 +25,12 @@ spec:
   dependsOn: []
   interval: 15m
   values:
-    podAnnotations:
-      reloader.stakater.com/auto: "true"
+    clusterRoleBinding:
+      create: false
+    config:
+      pluginsDir: /build/plugins
     fullnameOverride: headlamp
     initContainers:
-      - # Generate kubeconfig file. Can be removed when https://github.com/kubernetes-sigs/headlamp/issues/1826 is resolved
-        command:
-          - /bin/sh
-          - "-c"
-          - |
-            kubectl config set-cluster main --server=https://kubernetes.default.svc --certificate-authority=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-            kubectl config set-credentials main --token=$(cat /tmp/sa-token/token)
-            kubectl config set-context main --cluster=main --user=main
-            kubectl config use-context main
-        env:
-          - name: KUBERNETES_SERVICE_HOST
-            valueFrom:
-              fieldRef:
-                fieldPath: status.hostIP
-          - name: KUBERNETES_SERVICE_PORT
-            value: "6443"
-          - name: KUBECONFIG
-            value: /home/headlamp/.config/Headlamp/kubeconfigs/config
-        image: docker.io/rancher/shell:v0.9.2
-        name: create-kubeconfig
-        securityContext:
-          capabilities:
-            drop:
-              - ALL
-          privileged: false
-          readOnlyRootFilesystem: true
-          runAsGroup: 1001
-          runAsNonRoot: true
-          runAsUser: 100
-        volumeMounts:
-          - mountPath: /home/headlamp/.config/Headlamp/kubeconfigs
-            name: kubeconfig
-          - mountPath: /tmp/sa-token
-            name: sa-token
-            readOnly: true
       - image: ghcr.io/headlamp-k8s/headlamp-plugin-flux:v0.7.0@sha256:636c7a5ae0d4eb196c192f8f1cde06f20f1f5ebdf1863f6e57d22444d8b8360c
         command:
           - /bin/sh
@@ -73,28 +40,14 @@ spec:
         volumeMounts:
           - mountPath: /build/plugins
             name: headlamp-plugins
-    clusterRoleBinding:
-      create: false
-    config:
-      pluginsDir: /build/plugins
-    service:
-      port: 4466
+    podAnnotations:
+      reloader.stakater.com/auto: "true"
     serviceAccount:
       create: false
       name: headlamp-admin
-    volumes:
-      - name: headlamp-plugins
-        emptyDir: {}
-      - name: kubeconfig
-        emptyDir: {}
-      - name: sa-token
-        secret:
-          defaultMode: 420
-          secretName: headlamp-admin
     volumeMounts:
       - mountPath: /build/plugins
         name: headlamp-plugins
-      - mountPath: /home/headlamp/.config/Headlamp/kubeconfigs/config
-        name: kubeconfig
-        readOnly: true
-        subPath: config
+    volumes:
+      - name: headlamp-plugins
+        emptyDir: {}
