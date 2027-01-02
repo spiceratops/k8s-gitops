@@ -42,7 +42,7 @@ spec:
         controller: nightingale
         ports:
           http:
-            port: &port 64448
+            port: &port 8080
     route:
       app:
         hostnames:
