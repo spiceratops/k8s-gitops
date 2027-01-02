@@ -207,7 +207,7 @@ spec:
             subPath: tmp
       mise:
         type: image
-        image: ghcr.io/jdx/mise:2026.12.23
+        image: ghcr.io/jdx/mise:2027.1.2
         advancedMounts:
           hermes:
             app:
